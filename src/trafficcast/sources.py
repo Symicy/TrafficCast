@@ -109,7 +109,8 @@ class ContinuousDemand:
 
 
 def sumo_frames(scenario, steps, gui, backend, continuous=False,
-                seed=None, profile="baseline", demand_duration=1800, route_file=None):
+                seed=None, profile="baseline", demand_duration=1800, route_file=None,
+                *, control="fixed", run_id=None):
     import traci
 
     scenario = Path(scenario).resolve()
@@ -132,11 +133,17 @@ def sumo_frames(scenario, steps, gui, backend, continuous=False,
         groups = detector_groups(connection)
         from .telemetry import Telemetry
         telemetry = Telemetry(connection, groups)
+        controller = None
+        if control == "adaptive":
+            from .control import AdaptiveControl
+            controller = AdaptiveControl(connection, run_id)
         for _ in itertools.count() if continuous else range(steps):
             if demand:
                 demand.extend(connection)
             connection.simulationStep()
             frame = telemetry.frame()
+            if controller is not None:
+                controller.update(frame)
             yield frame
     finally:
         try:

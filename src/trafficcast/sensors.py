@@ -65,7 +65,8 @@ def _run_sensors(args, stop):
     # Validează run_id înainte de a porni procesele sau simularea.
     Measurement(args.run_id, "E2_N", "N", 1, 0, "sumo", 0, None, 0, 0, 0, 0)
     frames = sumo_frames(args.scenario, args.steps, args.gui, args.sumo_backend, args.continuous,
-                         seed=args.seed, profile=args.profile, demand_duration=args.demand_duration)
+                         seed=args.seed, profile=args.profile, demand_duration=args.demand_duration,
+                         control=args.control, run_id=args.run_id)
     context = mp.get_context("spawn")
     acknowledgements = context.Queue()
     queues = {direction: context.Queue(maxsize=2) for direction in DIRECTIONS}

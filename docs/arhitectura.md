@@ -2,9 +2,10 @@
 
 Etapa curentă implementează simularea, colectarea și transportul măsurătorilor,
 cu pornire comună pe Windows/Linux și trafic finit sau continuu.
-Intersecția este sursa de date pentru program. SUMO execută semaforizarea fixă
-definită în scenariu; colectarea și gateway-ul sunt independente de viitorul
-algoritm sau model care va lua decizii.
+Intersecția este sursa de date pentru program. SUMO execută implicit
+semaforizarea fixă definită în scenariu. În modul adaptiv, adaptorul
+folosește citirile E2 din cadrul curent și modifică durata verdelui prin
+propria conexiune TraCI.
 
 ```text
 Coordonator demo → broker propriu sau broker extern
@@ -30,6 +31,8 @@ Coordonator demo → broker propriu sau broker extern
   după timpul real.
 - `telemetry.py`: citiri individuale E2/E1, staționări, debite pe fereastră,
   deduplicarea trecerilor și ceasul de roșu în timpul simulat.
+- `control.py`: alege o durată de verde la intrarea în fază și înregistrează
+  decizia. Semaforizarea păstrează tranzițiile din programul SUMO.
 - `quality.py`: urmărirea golurilor de secvență, ordinii și progresului timpului.
 - `demand.py`: profiluri de cerere reproductibile și cicluri de trafic continuu.
 - `monitor.py`: abonat independent pentru observarea mesajelor livrate.

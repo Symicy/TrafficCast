@@ -1,5 +1,6 @@
 """Teste cu broker Mosquitto real; SUMO este activat explicit prin mediu."""
 
+from itertools import groupby
 import os
 import json
 from pathlib import Path
@@ -224,6 +225,44 @@ def test_demo_manages_own_broker_and_saves_480_messages(scenario, tmp_path):
     assert not list(runtime.glob(".stop-*"))
     with pytest.raises(OSError):
         socket.create_connection(("127.0.0.1", port), timeout=0.2)
+
+
+def test_adaptive_demo_applies_green_durations_without_changing_clearance(scenario, tmp_path):
+    if not find_binary("mosquitto"):
+        pytest.skip("Mosquitto indisponibil")
+    runtime = tmp_path / "adaptive-demo"
+    result = subprocess.run(
+        [sys.executable, "-m", "trafficcast", "demo", "--scenario", str(scenario),
+         "--control", "adaptive", "--profile", "switching", "--demand-duration", "300", "--seed", "42",
+         "--port", str(unused_port()), "--steps", "350", "--pace", "0", "--runtime-dir", str(runtime),
+         "--run-id", "adaptive-test"], capture_output=True, text=True, encoding="utf-8", timeout=45,
+    )
+    assert result.returncode == 0, result.stdout[-3000:] + result.stderr
+    assert "salvate=1400" in result.stdout
+    records = [json.loads(line) for line in (runtime / "sumo-mqtt.log").read_text(
+        encoding="utf-8").splitlines() if line.startswith("{")]
+    decisions = [record for record in records if record["event"] == "TLS_DECISION"]
+    database = runtime / "trafficcast.sqlite3"
+    measurements = rows(database, "adaptive-test")
+    assert len(measurements) == 1400
+    north = [row for row in measurements if row[0] == "N"]
+    phases = [(phase, list(group)) for phase, group in groupby(north, key=lambda row: row[-1])]
+    assert [phase for phase, _ in phases] == [i % 6 for i in range(len(phases))]
+    assert {decision["run_id"] for decision in decisions} == {"adaptive-test"}
+    assert [(decision["tls_phase"], decision["sim_time_s"]) for decision in decisions] == [
+        (phase, group[0][2]) for phase, group in phases if phase in (0, 3)
+    ]
+    decision_at = {decision["sim_time_s"]: decision["target_green_s"] for decision in decisions}
+    complete_greens = set()
+    for phase, group in phases[:-1]:
+        if phase in (0, 3):
+            duration = decision_at[group[0][2]]
+            complete_greens.add(duration)
+        else:
+            duration = 3 if phase in (1, 4) else 2
+        assert len(group) == duration
+    assert complete_greens <= {20, 30, 40}
+    assert complete_greens - {30}
 
 
 def test_continuous_demo_stops_cleanly_and_keeps_external_broker(pipeline, scenario, tmp_path):

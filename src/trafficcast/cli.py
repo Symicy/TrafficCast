@@ -52,6 +52,8 @@ def main():
         duration.add_argument("--continuous", action="store_true", help="Trafic continuu până la Ctrl+C")
         child.add_argument("--pace", type=nonnegative_float, default=None, help="Pauză reală după fiecare cadru")
         child.add_argument("--run-id", default=uuid.uuid4().hex[:12])
+        child.add_argument("--control", choices=("fixed", "adaptive"), default="fixed",
+                           help="Durata verdelui: fixă sau adaptată la vehiculele staționate (E2)")
         child.add_argument("--profile", choices=PROFILES, default="baseline")
         child.add_argument("--seed", type=int, default=None)
         child.add_argument("--demand-duration", type=positive_int, default=1800,

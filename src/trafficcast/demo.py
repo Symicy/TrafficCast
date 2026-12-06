@@ -165,7 +165,7 @@ def run_demo(args):
             monitor.ready("MONITOR_READY", stop)
             command = python + ["run", *mqtt, "--scenario", args.scenario,
                                 "--sumo-backend", args.sumo_backend, "--pace", str(args.pace),
-                                "--run-id", args.run_id, "--profile", args.profile,
+                                "--run-id", args.run_id, "--control", args.control, "--profile", args.profile,
                                 "--demand-duration", str(args.demand_duration)]
             if args.seed is not None:
                 command += ["--seed", str(args.seed)]

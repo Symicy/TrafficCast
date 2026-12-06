@@ -133,8 +133,12 @@ python -m trafficcast demo --external-broker --gui --continuous --profile switch
 python -m trafficcast demo --external-broker --profile balanced --seed 42 --steps 2400 --pace 0
 ```
 
-Semaforizarea este programul fix din scenariu: verde 30 s, galben 3 s și
-degajare 2 s pentru fiecare axă. Gateway-ul colectează și salvează datele.
+Programul implicit este `--control fixed`, cu verde 30 s, galben 3 s și
+degajare 2 s pentru fiecare axă. Adaugă `--control adaptive` la `demo` sau
+`run` pentru un verde de 20, 30 sau 40 s, în funcție de numărul de vehicule
+staționate la începutul fazei. Deciziile sunt consemnate ca `TLS_DECISION`
+în `sumo-mqtt.log` la rularea prin `demo`. Gateway-ul colectează și salvează
+datele în ambele moduri.
 
 Profilurile disponibile sunt `baseline`, `balanced`, `switching`, `waves`,
 `left-heavy`, `light` și `stress`. Pentru profilurile variabile, `--demand-duration`
